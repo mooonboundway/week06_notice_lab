@@ -39,9 +39,8 @@ class _NoticePageState extends State<NoticePage> {
     if (_status == LoadStatus.loading) return;
     final fail = _failNext;
     _requestCount += 1;
-    // TODO_START: setState에서 loading으로 바꾸고 이전 결과와 오류를 지우세요.
     setState(() {
-      _status = LoadStatus.idle; // TODO_START에서 loading으로 바꿀 임시값입니다.
+      _status = LoadStatus.loading;
       _notice = null;
       _error = null;
     });
@@ -49,11 +48,17 @@ class _NoticePageState extends State<NoticePage> {
       final text = await fetchNotice(fail: fail);
       if (!mounted) return;
       debugPrint('NOTICE_RESULT: $text');
-      // TODO_SUCCESS: text를 _notice에 저장하고 success로 바꾸세요.
+      setState(() {
+        _notice = text;
+        _status = LoadStatus.success;
+      });
     } catch (error) {
       if (!mounted) return;
       debugPrint('NOTICE_LOAD_FAILED: $error');
-      // TODO_FAILURE: 사용자 오류 안내를 저장하고 failure로 바꾸세요.
+      setState(() {
+        _error = '공지를 불러오지 못했습니다.';
+        _status = LoadStatus.failure;
+      });
     }
   }
 
